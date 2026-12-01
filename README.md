@@ -86,3 +86,7 @@ src/lib/*.ts        zip, docx read/write, markdown→docx, paths, output
 public/             index.html, app.css, app.js (no build step)
 test/               unit tests (npm test)
 ```
+
+## License
+
+MIT — see [LICENSE](LICENSE).
