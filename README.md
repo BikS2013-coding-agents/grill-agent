@@ -42,6 +42,16 @@ removed, so credentials never reach the LLM or the trace files ·
 ## Configuration — `config/settings.json`
 
 Every field is required; a missing or invalid one stops the start with a message naming it (no defaults).
+`config/settings.json` is not in the repository: generate it with `npm run configure`, or copy
+`config/settings.example.json` to it and edit it (set `skillsRoot` to your clone of mattpocock/skills, keep only
+providers whose keys you have). `~/` is expanded in paths.
+
+An OpenAI-compatible provider entry (e.g. a local Ollama, keyless) looks like:
+
+```json
+{ "id": "ollama", "kind": "openai-compatible", "name": "Ollama", "baseUrlEnv": "OLLAMA_HOST", "apiKeyEnv": null,
+  "models": null, "contextWindow": 32768, "maxTokens": 8192, "defaultModelId": "llama3.3" }
+```
 
 | Field | Meaning |
 |---|---|

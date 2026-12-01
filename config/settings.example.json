@@ -1,0 +1,48 @@
+{
+  "server": {
+    "host": "127.0.0.1",
+    "port": 4517
+  },
+  "dataDir": "./data",
+  "skillsRoot": "~/path/to/mattpocock-skills/skills",
+  "workspaceRoot": "~/grill-workspaces",
+  "defaultModel": {
+    "provider": "anthropic",
+    "modelId": "claude-sonnet-5-5"
+  },
+  "thinkingLevel": "medium",
+  "envAliases": {},
+  "envOverrides": {},
+  "providers": [
+    {
+      "id": "anthropic",
+      "kind": "builtin",
+      "defaultModelId": "claude-sonnet-5-5",
+      "models": null
+    },
+    {
+      "id": "openai",
+      "kind": "builtin",
+      "defaultModelId": "gpt-6.2-sol",
+      "models": null
+    },
+    {
+      "id": "google",
+      "kind": "builtin",
+      "defaultModelId": "gemini-3.8-flash",
+      "models": null
+    }
+  ],
+  "webSearch": {
+    "provider": "tavily",
+    "apiKeyEnv": "TAVILY_API_KEY"
+  },
+  "bash": {
+    "defaultSeconds": 60,
+    "maxSeconds": 300
+  },
+  "compaction": {
+    "reserveTokens": 16384,
+    "keepRecentTokens": 20000
+  }
+}

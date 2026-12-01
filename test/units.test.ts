@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
-import { mkdtempSync, realpathSync } from "node:fs";
+import { mkdtempSync, readFileSync, realpathSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
-import { ConfigError, parseSettings } from "../src/config.js";
+import { ConfigError, parseSettings, PROJECT_DIR } from "../src/config.js";
 import { filesExtension } from "../src/ext/files.js";
 import { writablePath } from "../src/ext/folder.js";
 import { score } from "../src/ext/memory.js";
@@ -30,6 +30,11 @@ const validSettings = () => ({
 
 test("settings: a complete file parses", () => {
   assert.equal(parseSettings(validSettings()).server.port, 4517);
+});
+
+test("settings: config/settings.example.json is a valid settings file", () => {
+  const example = JSON.parse(readFileSync(join(PROJECT_DIR, "config", "settings.example.json"), "utf8"));
+  assert.equal(parseSettings(example).providers.length, 3);
 });
 
 test("settings: a missing field is an error, never a default", () => {
