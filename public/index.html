@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="el">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Grill Agent</title>
+  <script>
+    /* Applied before the stylesheet paints, so a forced theme never flashes the other one. */
+    try { const t = localStorage.getItem("grill.theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch {}
+  </script>
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div id="app" class="app">
+  <aside id="sidebar" class="sidebar" aria-label="Conversations">
+    <div class="sidebar-head">
+      <button id="collapse" class="icon-btn" title="Collapse / expand sidebar (Ctrl+B)" aria-label="Collapse sidebar">⟨</button>
+      <span class="brand">Grill <small>with docs</small></span>
+      <button id="new-conv" class="primary small" title="New conversation">＋ New</button>
+    </div>
+    <div class="sidebar-search"><input id="conv-filter" type="search" placeholder="Filter conversations…" aria-label="Filter conversations"></div>
+    <ul id="conv-list" class="conv-list"></ul>
+    <div class="sidebar-foot" id="sidebar-foot"></div>
+  </aside>
+  <div id="resizer" class="resizer" role="separator" aria-orientation="vertical" aria-label="Resize sidebar" tabindex="0"></div>
+
+  <main class="main">
+    <header class="topbar">
+      <button id="expand" class="icon-btn only-collapsed" title="Expand sidebar (Ctrl+B)" aria-label="Expand sidebar">☰</button>
+      <div class="title-block">
+        <h1 id="conv-title">No conversation</h1>
+        <div id="conv-folder" class="muted mono"></div>
+      </div>
+      <div class="controls">
+        <label class="ctl"><span>Model</span><select id="model-select" disabled></select></label>
+        <label class="ctl"><span>Thinking</span>
+          <select id="thinking-select" disabled>
+            <option>off</option><option>minimal</option><option>low</option><option>medium</option><option>high</option><option>xhigh</option>
+          </select>
+        </label>
+        <div class="theme-switch" role="group" aria-label="Theme">
+          <button type="button" data-theme-choice="system" title="Theme: follow the system">◐</button>
+          <button type="button" data-theme-choice="light" title="Theme: light">☀</button>
+          <button type="button" data-theme-choice="dark" title="Theme: dark">☾</button>
+        </div>
+        <span id="status" class="status idle">idle</span>
+        <button id="stop" class="danger small" disabled>Stop</button>
+      </div>
+    </header>
+
+    <nav class="tabs" role="tablist">
+      <button role="tab" class="tab active" data-tab="chat">Conversation</button>
+      <button role="tab" class="tab" data-tab="tools">Tools &amp; LLM</button>
+      <button role="tab" class="tab" data-tab="memory">Memory</button>
+      <button role="tab" class="tab" data-tab="settings">Settings</button>
+    </nav>
+
+    <section id="tab-chat" class="tabpanel active">
+      <div id="empty" class="empty">
+        <h2>Grill with docs</h2>
+        <p>A relentless interview that sharpens your plan or design, and writes <code>GLOSSARY.md</code> and ADRs into the conversation's folder as you go.</p>
+        <button id="empty-new" class="primary">Start a conversation</button>
+      </div>
+      <div id="transcript" class="transcript" tabindex="-1"></div>
+      <div class="nav-prompts" id="nav-prompts" hidden>
+        <button id="prev-prompt" class="icon-btn" title="Previous prompt (↑ / Alt+↑)">▲</button>
+        <span id="prompt-pos" class="muted">–</span>
+        <button id="next-prompt" class="icon-btn" title="Next prompt (↓ / Alt+↓)">▼</button>
+      </div>
+      <form id="composer" class="composer" hidden>
+        <textarea id="input" rows="3" placeholder="Answer the round, or describe the plan to grill… (Enter sends, Shift+Enter new line, ↑/↓ on an empty box move between prompts)"></textarea>
+        <div class="composer-actions">
+          <label class="muted small-text" title="While the agent works: a follow-up waits for the answer, a steer joins the running work"><input type="checkbox" id="steer"> steer</label>
+          <button type="button" id="continue" class="small" hidden>Continue</button>
+          <button type="submit" id="send" class="primary">Send</button>
+        </div>
+      </form>
+    </section>
+
+    <section id="tab-tools" class="tabpanel">
+      <div class="split">
+        <div class="pane list-pane">
+          <div class="pane-head">
+            <div class="seg" role="group" aria-label="Filter">
+              <button class="seg-btn active" data-filter="all">All</button>
+              <button class="seg-btn" data-filter="tool">Tools</button>
+              <button class="seg-btn" data-filter="llm">LLM</button>
+            </div>
+            <span id="tool-stats" class="muted"></span>
+          </div>
+          <ul id="activity" class="activity"></ul>
+        </div>
+        <div class="pane detail-pane" id="activity-detail"><p class="muted pad">Select a tool call or an LLM request / response.</p></div>
+      </div>
+    </section>
+
+    <section id="tab-memory" class="tabpanel">
+      <div class="grid">
+        <div class="card span2">
+          <div class="card-head"><h3>Long-term memory</h3><input id="mem-filter" type="search" placeholder="Search memory…"></div>
+          <ul id="mem-items" class="mem-items"></ul>
+        </div>
+        <div class="card">
+          <h3>Context window <small class="muted">this conversation</small></h3>
+          <div id="ctx-gauge"></div>
+        </div>
+        <div class="card">
+          <h3>Process memory <small class="muted">Node.js, last hour</small></h3>
+          <div id="ram-now" class="kv"></div>
+          <div id="ram-chart" class="chart"></div>
+        </div>
+        <div class="card">
+          <h3>Memory activity</h3>
+          <ul id="mem-events" class="events"></ul>
+        </div>
+        <div class="card">
+          <h3>Tokens &amp; cost <small class="muted">this conversation</small></h3>
+          <div id="usage-table"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-settings" class="tabpanel">
+      <div id="settings" class="settings"></div>
+    </section>
+  </main>
+</div>
+
+<dialog id="new-dialog">
+  <form method="dialog" id="new-form">
+    <h2>New conversation</h2>
+    <label>Title <input id="new-title" placeholder="e.g. Order cancellation design"></label>
+    <label>Working folder <small class="muted">GLOSSARY.md, docs/adr/ and documents go here; created if missing</small>
+      <input id="new-folder" class="mono" required></label>
+    <label>Model <select id="new-model"></select></label>
+    <p id="new-error" class="error" hidden></p>
+    <div class="dialog-actions">
+      <button value="cancel" formnovalidate>Cancel</button>
+      <button id="new-create" class="primary" value="create">Create</button>
+    </div>
+  </form>
+</dialog>
+
+<script src="app.js"></script>
+</body>
+</html>
