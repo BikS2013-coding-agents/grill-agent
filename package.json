@@ -1,7 +1,7 @@
 {
   "name": "grill-agent",
   "version": "1.0.0",
-  "license": "ISC",
+  "license": "MIT",
   "description": "Grill-with-docs agent on pi-durable with a web front end",
   "main": "index.js",
   "scripts": {
